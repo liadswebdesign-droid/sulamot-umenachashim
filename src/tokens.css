@@ -1,0 +1,90 @@
+/* Every colour, font, stroke and radius of the game. Nothing outside this file names a colour.
+   Computed contrast: ink on cream 11.1, on every board square 5.7 or more, ink-soft on cream 6.3; white on button red
+   is 4.4, so white text there is 24px and up. */
+@font-face { font-family: 'Suez One'; src: url('@fontsource/suez-one/files/suez-one-hebrew-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Suez One'; src: url('@fontsource/suez-one/files/suez-one-latin-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2011-206F, U+2190-2193, U+2212; }
+@font-face { font-family: 'Plex Hebrew'; font-weight: 400; src: url('@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-hebrew-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Plex Hebrew'; font-weight: 400; src: url('@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-latin-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2011-206F, U+2190-2193, U+2212; }
+@font-face { font-family: 'Plex Hebrew'; font-weight: 600; src: url('@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-hebrew-600-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Plex Hebrew'; font-weight: 600; src: url('@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-latin-600-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2011-206F, U+2190-2193, U+2212; }
+
+:root {
+  --font-show: 'Suez One', 'Arial Hebrew', serif;
+  --font-text: 'Plex Hebrew', 'Arial Hebrew', Arial, sans-serif;
+
+  --ink: #5A1F47; /* plum */
+  --ink-soft: #7A4A69;
+  --cream: #FDF3E1;
+  --cream-deep: #F6E4C6;
+  --edge: #EBD3AA; /* quiet outlines of things that are not buttons */
+  --paper: #FFFCF5;
+  --white: #FFFFFF;
+  --mustard: #E9AE2B;
+  --mustard-light: #F6C95C;
+  --brown: #5B3425;
+  --sky: #4C9BE0;
+  --sky-light: #B5D7F7;
+  --blush: #F2939B;
+  --blush-light: #F9BFC2;
+  --brick: #D8432F; /* button red */
+  --brick-deep: #C23623;
+  --leaf: var(--sky); /* the generated figures (src/gen/Figure.jsx) ask for these two names */
+  --mint: var(--sky-light);
+  --good: var(--sky-light);
+  --bad: var(--blush-light);
+  --stitch: rgb(255 252 245 / 0.8);
+  --stitch-dark: rgb(90 31 71 / 0.45);
+
+  --host-m: #E9AE2B;
+  --host-m-mark: #5B3425;
+  --host-f: #4C9BE0;
+  --host-f-mark: #FDF3E1;
+  --host-f-hair: #6E2A58;
+  --snake: #7B3363;
+  --snake-mark: #FDF3E1;
+  --egg: #FFFCF5;
+  --glass: #EAF4FC;
+  --jar-lid: #E9AE2B;
+  --plant: #6FA35B;
+  --mat: #F0D9AE; /* the felt under the board */
+  --thread: #5B3425;
+
+  --paper-gold: #FFF3CF;
+  --kind-words: #F6C95C;
+  --kind-series: #B5D7F7;
+  --kind-shapes: #F9BFC2;
+  --kind-logic: #D9C3E6;
+  --kind-traps: #F9CDA5;
+
+  /* the buttons in the jar, one colour per kind */
+  --marble-w: #E9AE2B;
+  --marble-s: #4C9BE0;
+  --marble-h: #F2939B;
+  --marble-l: #A57BC0;
+  --marble-t: #D8432F;
+  --marble-g: #FFD95A;
+  --bit1: #E9AE2B;
+  --bit2: #D8432F;
+  --bit3: #4C9BE0;
+  --bit4: #F2939B;
+  --bit5: #7B3363;
+
+  /* the living room */
+  --sq1: #F3BF47;
+  --sq2: #F5A9AE;
+  --sq3: #93C6F1;
+  --sq4: #FFF6E4;
+
+  --line: 2px solid var(--ink); /* only around things that can be pressed or typed in */
+  --line-thin: 2px solid var(--edge);
+  --round: 18px;
+  --round-s: 12px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+[data-theme='garden'] { --sq1: #BCD98A; --sq2: #F9BFC2; --sq3: #F6C95C; --sq4: #FFF6E4; }
+[data-theme='sea'] { --sq1: #7DBBEE; --sq2: #F8CDA0; --sq3: #BFE4EC; --sq4: #FFF6E4; }
+[data-theme='desert'] { --sq1: #F1B96C; --sq2: #F0A48E; --sq3: #F9DFA8; --sq4: #D3E2AC; }
+[data-theme='market'] { --sq1: #F49A92; --sq2: #BFDD94; --sq3: #F6C95C; --sq4: #DEC6EA; }
