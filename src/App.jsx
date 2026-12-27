@@ -147,11 +147,13 @@ export function App() {
     if (cur.done) return;
     const next = { kind: 'shown', event: null, board: state.board };
     commit({ ...G.reveal(state), scene: next });
+    sound('reveal');
     say('shown', 'idle');
     setScene(next);
     setView('result');
   }
   function onNext() {
+    sound('tap');
     if (scene.kind === 'trap') { commit({ ...state, scene: null }); setScene(null); setMood('idle'); say('ask'); setView('play'); return; }
     if (scene.event?.hatch) { setView('hatch'); return; }
     proceed();
@@ -171,7 +173,7 @@ export function App() {
   // ---- places ----
   const visit = (s) => { sound('again'); enter(s); };
   const go = {
-    nest: () => { if (view === 'nest') { leaveNest(); return; } setBack(view); say('nest', 'happy'); setView('nest'); },
+    nest: () => { if (view === 'nest') { leaveNest(); return; } sound('tap'); setBack(view); say('nest', 'happy'); setView('nest'); },
     daily: () => {
       const base = G.settle(state);
       if (base.daily[today]) { commit({ ...base, side: { ...G.startDaily(base, lib, today).side, over: true, i: 1, pips: [base.daily[today].solved ? 'solved' : 'shown'] } }); say('end', 'happy'); setScene(null); setView('end'); return; }
@@ -185,6 +187,7 @@ export function App() {
     sound: () => { const on = !state.sound; setSound(on); commit({ ...state, sound: on }); if (on) sound('hop'); },
   };
   function leaveNest() {
+    sound('tap');
     if (scene) setScene({ ...scene, played: true });
     if (back === 'play') setMood('idle');
     setView(back === 'nest' || back === 'pick' ? 'play' : back);
@@ -263,7 +266,7 @@ export function App() {
   if (view === 'pick') screen = <Pick current={state.serial ? state.host : null} onPick={onPick} busy={!lib} failed={failed} onRetry={open} />;
   else if (view === 'nest') screen = <Nest state={state} says={says(70)} onBack={leaveNest} go={go} />;
   else if (view === 'end' && p) screen = <End state={state} play={p} today={today} says={says(120)} go={go} />;
-  else if (view === 'hatch' && scene) screen = <Hatch n={scene.event.board} onNext={proceed} />;
+  else if (view === 'hatch' && scene) screen = <Hatch n={scene.event.board} onNext={() => { sound('tap'); proceed(); }} />;
   else if (view === 'result' && scene && ready) screen = <Result key={`${cur.id}${scene.kind}`} scene={scene} item={item} last={p.i + 1 >= p.total && p.total > 1} Figure={Figure} onNext={onNext} onGift={() => { commit(G.takeGift(state)); sound('marbles', 1); }} says={says(scene.kind === 'trap' ? 124 : 84)} />;
   else if (ready) screen = <Play key={cur.id} item={item} cur={cur} play={p} Figure={Figure} onAnswer={onAnswer} onHint={onHint} onShow={onShow} onDraft={onDraft} onKey={() => sound('key')} onTyping={setTyping} typing={typing} says={says(90)} />;
   else screen = <Wait failed={failed} onRetry={open} />;

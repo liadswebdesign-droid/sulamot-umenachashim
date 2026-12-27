@@ -99,6 +99,8 @@ const TUNES = {
   wrong: () => { note(740, 0, 0.16, 0.13, { to: 622, attack: 0.02 }); note(587, 0.15, 0.28, 0.14, { to: 494, attack: 0.02 }); }, // "wah-wah"
   almost: () => { note(440, 0, 0.12, 0.1); note(494, 0.12, 0.2, 0.1); },
   hint: () => { hiss(0, 0.5, 0.05, 700, 3800, 5); [0, 4, 9].forEach((n, i) => note(step(n + 12), 0.1 + i * 0.09, 0.4, 0.045, { type: 'sine' })); },
+  // the answer is shown: a curtain going up, friendly but not a victory
+  reveal: () => { hiss(0, 0.22, 0.05, 900, 3000, 3); [0, 5, 7].forEach((n, i) => note(step(n + 9), 0.06 + i * 0.1, 0.32, 0.08, { type: 'sine' })); },
   // a solve: a little run that starts higher the longer the row in hand
   right: (combo = 1) => {
     const base = Math.min(combo - 1, 5) * 2;
