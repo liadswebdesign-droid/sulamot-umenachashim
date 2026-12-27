@@ -1,9 +1,11 @@
 // All sounds are made here with WebAudio: no files, no network. Short, round and a little silly, like a toy box.
 // One switch silences sounds and vibration together. Browsers keep audio locked until the first touch.
+// Phone speakers play almost nothing below about 500 Hz: a sound that matters has its body above that.
 let ctx = null;
 let out = null;
 let on = true;
 
+export const NAMES = () => Object.keys(TUNES);
 export const setSound = (v) => { on = v; };
 
 function audio() {
@@ -19,17 +21,35 @@ function audio() {
     out = ctx.createGain();
     out.gain.value = 0.8;
     out.connect(soft).connect(squash).connect(ctx.destination);
+    ctx.onstatechange = flush;
   } catch {
     ctx = null;
   }
   return ctx;
 }
+
+// A sound asked for while the audio is still waking up is kept and played as soon as it runs, unless that takes so long
+// that it would no longer belong to the tap.
+const LATE_MS = 700;
+let waiting = null;
+function flush() {
+  if (!waiting || !ctx || ctx.state !== 'running') return;
+  const { name, arg, at } = waiting;
+  waiting = null;
+  if (on && performance.now() - at < LATE_MS) run(name, arg);
+}
+function wake() {
+  const c = on && audio();
+  if (!c || c.state === 'running') return; // else 'suspended', or 'interrupted' after a phone call
+  try {
+    Promise.resolve(c.resume()).then(flush, () => {});
+  } catch {
+    /* the next touch tries again */
+  }
+}
+// An iPhone counts only the finger going up or the click as a touch, Android also the finger going down.
 export function initSound() {
-  const unlock = () => {
-    const c = on && audio();
-    if (c && c.state !== 'running') c.resume().catch(() => {}); // 'suspended', or 'interrupted' after a phone call
-  };
-  for (const e of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(e, unlock, { capture: true, passive: true });
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(e, wake, { capture: true, passive: true });
 }
 
 // one note; `to` glides the pitch
@@ -73,10 +93,10 @@ const clink = (at, f = 2100, gain = 0.07) => { note(f, at, 0.16, gain, { type: '
 const ha = (at, f) => { note(f, at, 0.12, 0.12, { type: 'sawtooth', to: f * 0.72, attack: 0.015 }); hiss(at, 0.07, 0.05, 1500, 900); };
 
 const TUNES = {
-  tap: () => wood(0, 760, 0.07),
-  key: () => wood(0, 1050, 0.05),
+  tap: () => wood(0, 1000, 0.24),
+  key: () => wood(0, 1250, 0.17),
   hop: () => { note(330, 0, 0.13, 0.14, { type: 'sine', to: 620 }); wood(0.2, 620, 0.16); },
-  wrong: () => { note(260, 0, 0.16, 0.13, { to: 205, attack: 0.02 }); note(196, 0.15, 0.24, 0.13, { to: 150, attack: 0.02 }); },
+  wrong: () => { note(740, 0, 0.16, 0.13, { to: 622, attack: 0.02 }); note(587, 0.15, 0.28, 0.14, { to: 494, attack: 0.02 }); }, // "wah-wah"
   almost: () => { note(440, 0, 0.12, 0.1); note(494, 0.12, 0.2, 0.1); },
   hint: () => { hiss(0, 0.5, 0.05, 700, 3800, 5); [0, 4, 9].forEach((n, i) => note(step(n + 12), 0.1 + i * 0.09, 0.4, 0.045, { type: 'sine' })); },
   // a solve: a little run that starts higher the longer the row in hand
@@ -123,7 +143,12 @@ const TUNES = {
 export function play(name, arg) {
   if (!on) return;
   const c = audio();
-  if (!c || c.state !== 'running') return;
+  if (!c) return;
+  if (c.state === 'running') return run(name, arg);
+  waiting = { name, arg, at: performance.now() };
+  wake();
+}
+function run(name, arg) {
   try {
     TUNES[name](arg);
   } catch {
